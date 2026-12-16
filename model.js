@@ -12,11 +12,11 @@ import {
   updateResort,
   resortObstacles,
   recordResortVisit,
-} from "./resort.js?v=b5ce4ff7252e4568";
-import { ROOMS, PADS, FACILITIES } from "./layout.js?v=b5ce4ff7252e4568";
-export { ROOMS, PADS, FACILITIES } from "./layout.js?v=b5ce4ff7252e4568";
-import { ECONOMY } from "./economy.js?v=b5ce4ff7252e4568";
-import { demoPadAllowed } from "./opening.js?v=b5ce4ff7252e4568";
+} from "./resort.js?v=fcb92434efdecefc";
+import { ROOMS, PADS, FACILITIES } from "./layout.js?v=fcb92434efdecefc";
+export { ROOMS, PADS, FACILITIES } from "./layout.js?v=fcb92434efdecefc";
+import { ECONOMY } from "./economy.js?v=fcb92434efdecefc";
+import { demoPadAllowed } from "./opening.js?v=fcb92434efdecefc";
 // Pure game simulation: rendering, input and persistence live outside this module.
 export const CLEAN_SPOTS = ROOMS.map((r) => ({
   x: r.x - Math.sign(r.x) * 2.65,

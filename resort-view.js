@@ -1,5 +1,5 @@
-import * as T from "./vendor/three.module.js?v=b5ce4ff7252e4568";
-import { PROJECTS, level } from "./resort.js?v=b5ce4ff7252e4568";
+import * as T from "./vendor/three.module.js?v=fcb92434efdecefc";
+import { PROJECTS, level } from "./resort.js?v=fcb92434efdecefc";
 export function buildResort(v, p) {
   const s = v.game.state;
   const surface = s.floor === 2 ? 0.34 : 0.14;

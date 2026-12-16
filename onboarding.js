@@ -6,8 +6,8 @@ import {
   price,
   onDuty,
   distance,
-} from "./model.js?v=b5ce4ff7252e4568";
-import { nextOpeningStep } from "./opening.js?v=b5ce4ff7252e4568";
+} from "./model.js?v=fcb92434efdecefc";
+import { nextOpeningStep } from "./opening.js?v=fcb92434efdecefc";
 
 // One recommendation feeds both the written instruction and the map guide.
 // Never changes the player position or spends money.

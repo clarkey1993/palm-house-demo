@@ -1,4 +1,4 @@
-import * as T from "./vendor/three.module.js?v=b5ce4ff7252e4568";
+import * as T from "./vendor/three.module.js?v=fcb92434efdecefc";
 function startStudio() {
   const canvas = document.querySelector("#studio");
   const scene = new T.Scene();

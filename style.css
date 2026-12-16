@@ -1742,3 +1742,65 @@ input:focus-visible {
     font-size: 28px;
   }
 }
+
+/* Seafront */
+#game { filter:saturate(1.34) contrast(1.06) }
+#app .money,#app .hospitality-status,#app .toolbar button,#app .floor-controls button,#postcard,.objective:not(.upgrade-inspect){
+ background:#fffdf1;color:#154557;border:2px solid white;box-shadow:0 3px 0 #21506135,0 6px 16px #0e384025;border-radius:18px
+}
+#app .money{background:#124d56;color:white}
+#app #cash,#app .money small{color:white}
+#app .cash-icon{background:#ffbc28;color:#88420a}
+#app #manage,#concierge button:not(:disabled,.dismiss){background:#007e77;color:white}
+#app #satisfaction{color:#006c56}
+#app .brand{background:#fffaf0f5;padding:8px 14px;border-radius:20px;text-shadow:none}
+#app h1{font-family:inherit;font-weight:950;letter-spacing:-1.3px}
+#app .brand-mark{color:#fb7053}
+#postcard{position:absolute;top:325px;left:32px;text-align:left;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;padding:12px;width:246px}
+#postcard[hidden]{display:none}
+#postcard em{font-size:30px;font-style:normal;background:#ffde86;border-radius:50%;padding:4px}
+#postcard small,#concierge small{display:block;color:#a23a20;font-size:12px;font-weight:850;letter-spacing:.5px}
+#postcard b{white-space:nowrap;color:#00766a}
+#postcard.ready{border-color:#ffbf20;background:#fff2b7}
+#postcard progress,#concierge progress{display:block;width:100%;height:8px;accent-color:#00ac83;margin-top:5px;border:none;border-radius:10px;overflow:hidden}
+progress::-webkit-progress-bar{background:#dce8df}
+progress::-webkit-progress-value{background:#04ab89;border-radius:10px}
+#concierge{color:#154557;width:min(410px,94vw);max-height:85dvh;border:3px solid white;background:#fff9e8;padding:22px;border-radius:26px;box-shadow:0 10px 0 #12374235;overscroll-behavior:contain}
+#concierge::backdrop{background:#062e4590}
+#concierge h2{margin:4px 30px 6px 0;line-height:1.12;font-size:25px}
+#concierge p{margin:7px 0;font-size:14px;font-weight:550;line-height:1.4}
+#concierge article{background:#fff;border-radius:16px;margin:10px 0;padding:13px;font-size:15px;font-weight:800;box-shadow:0 2px 0 #13445215}
+#concierge progress{margin:8px 0}
+#concierge button{border:0;padding:11px 15px;border-radius:14px;font-weight:800;min-height:44px}
+#concierge button:disabled{background:#ffeaac;color:#704b06}
+#concierge article button{float:right;margin-top:-74px;position:relative;font-size:13px;min-height:34px;padding:7px 10px}
+#concierge .dismiss{position:absolute;right:10px;top:10px;font-size:22px;background:#e1eee7;color:#195051}
+#concierge>button:not(.dismiss){width:100%}
+#labels .built{background:#00695c;color:#fff4ab;font-size:16px;border:2px solid white;border-radius:20px;padding:6px 12px;white-space:nowrap}
+@media(max-width:1024px),(pointer:coarse){
+ #app #postcard{left:12px;top:max(112px,calc(env(safe-area-inset-top) + 102px));font-size:12px;width:auto;max-width:245px;padding:6px 10px;gap:6px}
+ #postcard em{font-size:20px}
+ #postcard small{font-size:10px}
+ #app .brand{padding:5px 10px}
+}
+@media(max-height:520px){
+ #app #postcard{top:105px;left:10px;width:170px;font-size:11px;padding:6px}
+ #postcard em{display:none}
+ #app .team-status,#app .hotel-status{display:none}
+}
+@media(max-width:1024px),(pointer:coarse){
+ #app #toast{top:max(200px,calc(env(safe-area-inset-top) + 190px))}
+}
+@media(max-height:520px){#app #toast{top:48%;max-width:48%}}
+@media(min-width:1025px) and (min-height:521px) and (pointer:fine){
+ #app .brand{padding-block:3px}
+ #app .hotel-status,#app .team-status{background:#fffcf0ed;border-radius:12px;padding:8px 11px;left:32px}
+ #app .hotel-status{top:123px}
+ #app .team-status{top:164px}
+ #app .hospitality-status{top:246px}
+ #app #postcard{top:350px}
+}
+.request-note{font-size:13px;font-weight:500;line-height:1.35;color:#37625d;clear:both}
+#concierge article:has(button){display:grid;grid-template-columns:1fr auto;align-items:center}
+#concierge article button{float:none;margin:0;grid-column:2;grid-row:1}
+#concierge article :is(p,progress,.request-note){grid-column:1/-1}

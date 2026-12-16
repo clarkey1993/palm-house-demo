@@ -1,7 +1,7 @@
-import * as T from "./vendor/three.module.js?v=b5ce4ff7252e4568";
-import { mergeGeometries } from "./vendor/BufferGeometryUtils.js?v=b5ce4ff7252e4568";
-import { furniture } from "./furniture.js?v=b5ce4ff7252e4568";
-import { DECOR } from "./decor.js?v=b5ce4ff7252e4568";
+import * as T from "./vendor/three.module.js?v=fcb92434efdecefc";
+import { mergeGeometries } from "./vendor/BufferGeometryUtils.js?v=fcb92434efdecefc";
+import { furniture } from "./furniture.js?v=fcb92434efdecefc";
+import { DECOR } from "./decor.js?v=fcb92434efdecefc";
 export const ARCHITECTURE = [
   "lobby-limestone",
   "lobby-runner",

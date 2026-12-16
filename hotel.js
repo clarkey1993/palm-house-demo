@@ -1,13 +1,14 @@
+import { restoreCoast } from "./postcards.js?v=fcb92434efdecefc";
 import {
   restoreCampaign,
   serviceTotals,
   advanceCampaign,
   applyCampaign,
-} from "./campaign.js?v=b5ce4ff7252e4568";
-import { RESTORATION } from "./restoration.js?v=b5ce4ff7252e4568";
-import { selectDecor } from "./decor.js?v=b5ce4ff7252e4568";
-import { ECONOMY } from "./economy.js?v=b5ce4ff7252e4568";
-import { createRooftop, updateRooftop } from "./rooftop.js?v=b5ce4ff7252e4568";
+} from "./campaign.js?v=fcb92434efdecefc";
+import { RESTORATION } from "./restoration.js?v=fcb92434efdecefc";
+import { selectDecor } from "./decor.js?v=fcb92434efdecefc";
+import { ECONOMY } from "./economy.js?v=fcb92434efdecefc";
+import { createRooftop, updateRooftop } from "./rooftop.js?v=fcb92434efdecefc";
 import {
   createGame,
   update,
@@ -18,7 +19,7 @@ import {
   RECEPTION,
   roomRoute,
   distance,
-} from "./model.js?v=b5ce4ff7252e4568";
+} from "./model.js?v=fcb92434efdecefc";
 
 // Demand follows built rooms accepting bookings across both floors.
 export function arrivalInterval(h, busy = false) {
@@ -47,6 +48,7 @@ export function createHotel(saved) {
   ground.state.economy = true;
   if (!saved) ground.state.cash = ECONOMY.startingCash;
   const h = {
+    coast:restoreCoast(saved?.coast),
     campaign: restoreCampaign(saved?.campaign, !!saved),
     decor: "palm",
     restoration: [],
@@ -137,6 +139,7 @@ export function serializeHotel(h) {
     rooftop: h.floors[2] ? serialize(h.floors[2]) : undefined,
     decor: h.decor,
     restoration: [...h.restoration],
+    coast:structuredClone(h.coast),
     campaign: structuredClone(h.campaign),
     openingCelebrated: h.openingCelebrated,
     claimed: [...h.claimed],
@@ -317,10 +320,12 @@ export function updateHotel(h, dt, input = { x: 0, z: 0 }) {
       const income = s.earned - incomeBefore,
         wages = s.wagesPaid - wagesBefore;
       if (income || wages) h.recent.push({ at: h.clock, income, wages, floor });
+      h.coast.pickups += g.events.filter(e=>e.type==="collect").length;
       wallet = s.cash;
       continue;
     }
     update(g, dt, floor === h.active ? input : { x: 0, z: 0 });
+    h.coast.pickups += g.events.filter(e=>e.type==="collect").length;
     for (const v of g.guests) {
       if (!v.kind) {
         v.kind =

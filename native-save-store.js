@@ -1,4 +1,4 @@
-import { parseSave, SaveConflictError } from "./saves.js?v=b5ce4ff7252e4568";
+import { parseSave, SaveConflictError } from "./saves.js?v=fcb92434efdecefc";
 
 export class NativeSaveStore {
   constructor(files, legacy) {
@@ -58,6 +58,6 @@ export class NativeSaveStore {
   }
 }
 export async function createNativeSaveStore(legacy) {
-  const { registerPlugin } = await import("./vendor/capacitor.js?v=b5ce4ff7252e4568");
+  const { registerPlugin } = await import("./vendor/capacitor.js?v=fcb92434efdecefc");
   return new NativeSaveStore(registerPlugin("HotelFiles"), legacy);
 }

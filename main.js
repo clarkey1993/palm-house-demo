@@ -1,26 +1,28 @@
-import { InactivityTimer } from "./inactivity.js?v=b5ce4ff7252e4568";
-import { PROJECTS, RESORT_STAFF, level } from "./resort.js?v=b5ce4ff7252e4568";
-import { CAMPAIGN, nextEvent, startEvent, applyCampaign } from "./campaign.js?v=b5ce4ff7252e4568";
+import {refreshCoast,showCard} from "./concierge.js?v=fcb92434efdecefc";
+import {worldDirection} from "./coast-view.js?v=fcb92434efdecefc";
+import { InactivityTimer } from "./inactivity.js?v=fcb92434efdecefc";
+import { PROJECTS, RESORT_STAFF, level } from "./resort.js?v=fcb92434efdecefc";
+import { CAMPAIGN, nextEvent, startEvent, applyCampaign } from "./campaign.js?v=fcb92434efdecefc";
 import {
   FrameClock,
   performanceProfile,
   readSmoothPreference,
-} from "./performance.js?v=b5ce4ff7252e4568";
-import { mountFeedback } from "./feedback.js?v=b5ce4ff7252e4568";
-import { preloadFurniture } from "./furniture.js?v=b5ce4ff7252e4568";
+} from "./performance.js?v=fcb92434efdecefc";
+import { mountFeedback } from "./feedback.js?v=fcb92434efdecefc";
+import { preloadFurniture } from "./furniture.js?v=fcb92434efdecefc";
 import {
   RESTORATION,
   nextRestoration,
   restorationReady,
   finishRestoration,
-} from "./restoration.js?v=b5ce4ff7252e4568";
-import { createSeaAmbience } from "./ambience.js?v=b5ce4ff7252e4568";
-import { createSoundEffects } from "./sound-effects.js?v=b5ce4ff7252e4568";
-import { DECOR, decorAvailable, decorProgress, selectDecor } from "./decor.js?v=b5ce4ff7252e4568";
-import { openingTask } from "./onboarding.js?v=b5ce4ff7252e4568";
-import { BUILD } from "./build-config.js?v=b5ce4ff7252e4568";
-import { BrowserSaveStore } from "./save-store.js?v=b5ce4ff7252e4568";
-import { PlaytestLog } from "./playtest.js?v=b5ce4ff7252e4568";
+} from "./restoration.js?v=fcb92434efdecefc";
+import { createSeaAmbience } from "./ambience.js?v=fcb92434efdecefc";
+import { createSoundEffects } from "./sound-effects.js?v=fcb92434efdecefc";
+import { DECOR, decorAvailable, decorProgress, selectDecor } from "./decor.js?v=fcb92434efdecefc";
+import { openingTask } from "./onboarding.js?v=fcb92434efdecefc";
+import { BUILD } from "./build-config.js?v=fcb92434efdecefc";
+import { BrowserSaveStore } from "./save-store.js?v=fcb92434efdecefc";
+import { PlaytestLog } from "./playtest.js?v=fcb92434efdecefc";
 import {
   OPENING_STEPS,
   openingComplete,
@@ -28,7 +30,7 @@ import {
   nextOpeningStep,
   applyOpeningPolicy,
   fitsOpening,
-} from "./opening.js?v=b5ce4ff7252e4568";
+} from "./opening.js?v=fcb92434efdecefc";
 import {
   createGame,
   update,
@@ -53,7 +55,7 @@ import {
   RESTAURANT_SERVICE,
   roomRate,
   distance,
-} from "./model.js?v=b5ce4ff7252e4568";
+} from "./model.js?v=fcb92434efdecefc";
 import {
   createHotel,
   serializeHotel,
@@ -66,12 +68,12 @@ import {
   floorMetrics,
   LIFT,
   travel,
-} from "./hotel.js?v=b5ce4ff7252e4568";
-import { HotelView } from "./view.js?v=b5ce4ff7252e4568";
-import { RooftopView } from "./rooftop-view.js?v=b5ce4ff7252e4568";
-import { roofValue } from "./rooftop.js?v=b5ce4ff7252e4568";
-import { CHAPTERS, nextChapter, claimChapter } from "./journey.js?v=b5ce4ff7252e4568";
-import { parseSave, SaveConflictError } from "./saves.js?v=b5ce4ff7252e4568";
+} from "./hotel.js?v=fcb92434efdecefc";
+import { HotelView } from "./view.js?v=fcb92434efdecefc";
+import { RooftopView } from "./rooftop-view.js?v=fcb92434efdecefc";
+import { roofValue } from "./rooftop.js?v=fcb92434efdecefc";
+import { CHAPTERS, nextChapter, claimChapter } from "./journey.js?v=fcb92434efdecefc";
+import { parseSave, SaveConflictError } from "./saves.js?v=fcb92434efdecefc";
 const $ = (s) => document.querySelector(s),
   canvas = $("#game");
 const storage = {
@@ -102,7 +104,7 @@ let saved,
 try {
   if (document.body.dataset.hotelPreview !== "true") {
     if (nativeStorage) {
-      const { createNativeSaveStore } = await import("./native-save-store.js?v=b5ce4ff7252e4568");
+      const { createNativeSaveStore } = await import("./native-save-store.js?v=fcb92434efdecefc");
       saveStore = await createNativeSaveStore(saveStore);
     }
     const loaded = await saveStore.load();
@@ -1194,7 +1196,7 @@ $("#export-save").onclick = async () => {
   button.disabled = true;
   try {
     if (window.Capacitor?.getPlatform() === "ios") {
-      const { shareNativeBackup } = await import("./native-backup.js?v=b5ce4ff7252e4568");
+      const { shareNativeBackup } = await import("./native-backup.js?v=fcb92434efdecefc");
       const result = await shareNativeBackup(serializeHotel(hotel));
       $("#backup-feedback").textContent = result.completed
         ? "Backup exported. Keep it somewhere safe."
@@ -1306,7 +1308,23 @@ function closeLift() {
   canvas.focus();
 }
 $("#close-lift").onclick = closeLift;
+let lastHotel,nextRefresh=0;
+function inspect(pos){
+ if(paused||saveConflict||!view)return;
+ if(showCard(hotel,view,(message)=>{save();refreshCoast(hotel);hud();sound('build');notify(message)},pos)){
+ paused=true;release();keys={};syncAudio();inactivity.reset();
+ }
+}
+if(!$("#postcard"))canvas.insertAdjacentHTML("afterend",'<button id="postcard" hidden></button><dialog id="concierge"></dialog>');
+$("#postcard").onclick=()=>inspect();
+$("#concierge").onclose=()=>{paused=false;frameClock.reset();inactivity.reset();syncAudio();canvas.focus()};
 function hud() {
+ if(!BUILD.openingDemo&&!preview){
+ $("#postcard").hidden=false;
+ if(hotel!==lastHotel||hotel.clock>=nextRefresh||hotel.clock<nextRefresh-.25){
+ lastHotel=hotel;nextRefresh=hotel.clock+.2;refreshCoast(hotel)
+ }
+ }
   for (const style of DECOR) {
     if (decorAvailable(hotel, style.id) && !seenDecor.has(style.id)) {
       seenDecor.add(style.id);
@@ -1822,7 +1840,7 @@ canvas.addEventListener("pointerdown", (e) => {
     started: performance.now(),
   };
   if (!hit) view.manual = true;
-  else view.followPlayer();
+  else if(e.pointerType!=="touch")view.followPlayer();
   unlockAudio();
 });
 canvas.addEventListener("pointermove", (e) => {
@@ -1843,6 +1861,8 @@ canvas.addEventListener("pointermove", (e) => {
     return;
   }
   if (!drag || drag.id !== e.pointerId) return;
+  if(Math.hypot(pos.x-drag.x,pos.y-drag.y)>6)drag.moved=true;
+  if(!drag.moved)return;
   if (drag.mode === "pan") {
     view.pan(pos.x - drag.lastX, pos.y - drag.lastY);
   } else {
@@ -1854,6 +1874,9 @@ canvas.addEventListener("pointermove", (e) => {
   }
   drag.lastX = pos.x;
   drag.lastY = pos.y;
+});
+canvas.addEventListener("pointerup",e=>{
+ if(drag?.id===e.pointerId&&!drag.moved&&performance.now()-drag.started<450)inspect(position(e));
 });
 for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
   canvas.addEventListener(name, release);
@@ -1868,6 +1891,7 @@ canvas.addEventListener(
 $("#zoom-in").onclick = () => view.setZoom(view.zoomFactor * 1.2);
 $("#zoom-out").onclick = () => view.setZoom(view.zoomFactor / 1.2);
 window.addEventListener("keydown", (e) => {
+  if($("#concierge").open)return;
   const k = e.key.toLowerCase();
   if (
     [
@@ -1989,7 +2013,7 @@ function frame(t) {
               Number(!!(keys.w || keys.arrowup)),
           };
     if (Math.hypot(input.x, input.z) > 0.05) view.followPlayer();
-    updateHotel(hotel, dt, input);
+    updateHotel(hotel, dt, worldDirection(input.x,input.z));
     playtest.tick(dt);
     if (BUILD.openingDemo || BUILD.logging) {
       for (const reward of grantOpeningHelp(hotel, true)) {

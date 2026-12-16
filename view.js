@@ -1,16 +1,17 @@
-import { buildResort, renderResort } from "./resort-view.js?v=b5ce4ff7252e4568";
-import { level, gymBonus } from "./resort.js?v=b5ce4ff7252e4568";
-import { performanceProfile, readSmoothPreference } from "./performance.js?v=b5ce4ff7252e4568";
-import { coverFloor, placeArchitecture } from "./architecture.js?v=b5ce4ff7252e4568";
-import { furniture } from "./furniture.js?v=b5ce4ff7252e4568";
+import {coastline,yaw,worldDirection} from "./coast-view.js?v=fcb92434efdecefc";
+import { buildResort, renderResort } from "./resort-view.js?v=fcb92434efdecefc";
+import { level, gymBonus } from "./resort.js?v=fcb92434efdecefc";
+import { performanceProfile, readSmoothPreference } from "./performance.js?v=fcb92434efdecefc";
+import { coverFloor, placeArchitecture } from "./architecture.js?v=fcb92434efdecefc";
+import { furniture } from "./furniture.js?v=fcb92434efdecefc";
 import {
   stepMotion,
   motionPose,
   serviceRoute,
   stepServiceRoute,
-} from "./animation.js?v=b5ce4ff7252e4568";
-import { DECOR } from "./decor.js?v=b5ce4ff7252e4568";
-import * as T from "./vendor/three.module.js?v=b5ce4ff7252e4568";
+} from "./animation.js?v=fcb92434efdecefc";
+import { DECOR } from "./decor.js?v=fcb92434efdecefc";
+import * as T from "./vendor/three.module.js?v=fcb92434efdecefc";
 import {
   ROOMS,
   cafeOffset,
@@ -32,7 +33,7 @@ import {
   complete,
   label,
   distance,
-} from "./model.js?v=b5ce4ff7252e4568";
+} from "./model.js?v=fcb92434efdecefc";
 const colors = {
   sand: 0xf4ddae,
   cream: 0xfff5da,
@@ -494,8 +495,8 @@ export class HotelView {
     this.palms.push(g);
   }
   addSea() {
-    this.box(64, 0.08, 160, 0x429eaf, -49, -1.12, 0);
-    this.box(5, 0.09, 160, 0x6fc4c5, -19.5, -1.06, 0);
+    this.box(64, 0.08, 160, 0x008cc4, -49, -1.12, 0);
+    this.box(5, 0.09, 160, 0x25d1cd, -19.5, -1.06, 0);
     for (let i = 0; i < 24; i++) {
       const foam = this.round(
         0.13,
@@ -527,7 +528,7 @@ export class HotelView {
     sail.scale.z = 0.08;
   }
   makeWorld() {
-    const ground = this.box(160, 0.2, 160, 0x84cec9, 0, -1.3, 0);
+    const ground = this.box(160, 0.2, 160, 0x55c7c6, 0, -1.3, 0);
     ground.receiveShadow = false;
     this.addSea();
     this.round(34, 0.35, 39, 0xe3ce9f, 0, -0.72, 1.5, this.scene, 4);
@@ -1418,7 +1419,7 @@ export class HotelView {
     g.position.set(r.x, 0, r.z);
     this.scene.add(g);
     this.roomGroups.push(g);
-    const theme = [0x6faaa2, 0xdc9b8a, 0x8ba97c, 0xcba269, 0xb3a0c5, 0x86ad8d][
+    const theme = [0x27baa9, 0xff8063, 0x81bd54, 0xffb332, 0xb583e0, 0x4ea2df][
       i % 6
     ];
     this.box(7.35, 0.045, 6.9, lv ? 0xe7d5b4 : 0xd1c9b4, 0, 0.19, 0, g);
@@ -1949,8 +1950,9 @@ export class HotelView {
   pan(dx, dy) {
     this.manual = true;
     const units = (this.camera.top - this.camera.bottom) / this.height;
+    const offset=worldDirection(dx,dy/.8);
     this.target.x = Math.max(
-      -18,
+      -26,
       Math.min(
         this.game.state.restaurantPlot ||
           level(this.game.state, "garage") ||
@@ -1958,7 +1960,7 @@ export class HotelView {
           level(this.game.state, "roomService")
           ? 39
           : 18,
-        this.target.x - dx * units,
+        this.target.x - offset.x * units,
       ),
     );
     this.target.z = Math.max(
@@ -1971,7 +1973,7 @@ export class HotelView {
             : -18,
       Math.min(
         level(this.game.state, "garden") ? 34 : 25,
-        this.target.z - (dy * units) / 0.8,
+        this.target.z - offset.z * units,
       ),
     );
   }
@@ -1997,10 +1999,15 @@ export class HotelView {
     }
     if (e.type === "build") {
       this.rebuild();
+      const effect=document.createElement("div");
+      effect.className="float-text built";
+      effect.textContent="★ "+(roomForPad(e.i)>=0?"Room ready!":"Complete!");
+      document.querySelector("#labels").append(effect);
+      this.floaters.push({el:effect,x:e.x,z:e.z,life:1.2});
       const room = roomForPad(e.i);
       if (room >= 0 && this.roomGroups[room] && !this.reducedMotion)
         this.roomGroups[room].userData.reveal = 0.65;
-      const palette = [0xf4c569, 0xfff5d5, 0x76b69b, 0xe69c7d];
+      const palette = [0xffbb16, 0xfff5d5, 0x08d5bc, 0xff5754];
       for (let i = 0; i < (this.reducedMotion ? 0 : 22); i++) {
         const m = this.box(0.12, 0.07, 0.16, palette[i % 4], e.x, 0.4, e.z);
         this.effects.push({
@@ -2096,6 +2103,7 @@ export class HotelView {
     this.openingPlaque.visible = count === 7;
   }
   render(dt) {
+    coastline(this);
     this.updateRestoration();
     const g = this.game,
       s = g.state;
@@ -2124,9 +2132,9 @@ export class HotelView {
         1 - Math.exp(-dt * 4),
       );
     this.camera.position.set(
-      this.target.x,
+      this.target.x+24*Math.sin(yaw),
       this.target.y + 32,
-      this.target.z + 24,
+      this.target.z + 24*Math.cos(yaw),
     );
     this.camera.lookAt(this.target);
     this.camera.updateMatrixWorld();
